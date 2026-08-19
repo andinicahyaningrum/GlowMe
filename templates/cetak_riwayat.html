@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laporan Rekomendasi Skincare - GlowMe</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    
+    <style>
+        body {
+            background: #ffffff !important;
+            color: #333333;
+        }
+        
+        .print-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 30px 15px;
+        }
+
+        .print-header {
+            border-bottom: 2px solid #fce4ec;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        .print-card {
+            border: 1px solid #fce4ec !important;
+            border-left: 5px solid #e94e77 !important;
+            border-radius: 12px;
+            background: #ffffff;
+            margin-bottom: 25px;
+            page-break-inside: avoid; /* Prevents cards from splitting between print pages */
+            box-shadow: none !important;
+        }
+
+        .profile-card {
+            background-color: #fff5f7;
+            border: 1px dashed #fce4ec;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .product-img-wrapper {
+            background-color: #fff5f7;
+            border: 1px solid #fce4ec;
+            border-radius: 10px;
+            padding: 10px;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .product-img {
+            max-height: 150px;
+            object-fit: contain;
+            mix-blend-mode: multiply;
+        }
+
+        /* PRINT STYLES */
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            .print-container {
+                width: 100% !important;
+                max-width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            body {
+                background: white !important;
+                font-size: 14px;
+            }
+            .print-card {
+                border: 1px solid #ddd !important;
+                border-left: 5px solid #e94e77 !important;
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="print-container">
+    
+    <!-- Action buttons (visible on screen, hidden when printing) -->
+    <div class="d-flex justify-content-between align-items-center mb-4 no-print p-3 rounded shadow-sm bg-light border">
+        <div>
+            <a href="{{ url_for('riwayat') }}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+                <i class="bi bi-arrow-left"></i> Kembali ke Riwayat
+            </a>
+        </div>
+        <div>
+            <button onclick="window.print()" class="btn btn-pink btn-sm rounded-pill px-4">
+                <i class="bi bi-printer"></i> Cetak / Simpan PDF
+            </button>
+        </div>
+    </div>
+
+    <!-- REPORT HEADER -->
+    <div class="print-header d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="logo mb-0" style="font-size: 32px;">GlowMe!</h1>
+            <p class="text-muted small mb-0">Rekomendasi Skincare Personal & Akurat</p>
+        </div>
+        <div class="text-end text-muted small">
+            <strong>Tanggal Unduh:</strong> {{ tanggal_unduh }}
+        </div>
+    </div>
+
+    <!-- PROFILE SECTION -->
+    <div class="profile-card">
+        <h5 class="fw-bold mb-3" style="color: #e94e77;"><i class="bi bi-person-fill"></i> Informasi Pengguna</h5>
+        <div class="row">
+            <div class="col-sm-6 mb-2">
+                <strong class="text-muted">Nama Lengkap:</strong>
+                <p class="mb-0 fw-semibold text-dark fs-5">{{ user_info.nama }}</p>
+            </div>
+            <div class="col-sm-6 mb-2">
+                <strong class="text-muted">Usia:</strong>
+                <p class="mb-0 fw-semibold text-dark fs-5">{{ user_info.usia }} tahun</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- RECOMMENDATION LIST -->
+    <h5 class="fw-bold mb-4 text-pink"><i class="bi bi-journal-text"></i> Hasil Rekomendasi Skincare ({{ history|length }} Produk)</h5>
+
+    {% for h in history %}
+        <div class="card print-card p-4">
+            <div class="row align-items-center">
+                <!-- Product Image -->
+                <div class="col-md-3 text-center mb-3 mb-md-0">
+                    <div class="product-img-wrapper">
+                        <img src="{{ url_for('static', filename='images/produk/' ~ get_product_image(h.rekomendasi)) }}" 
+                             class="img-fluid product-img" alt="{{ h.rekomendasi }}">
+                    </div>
+                </div>
+                
+                <!-- Product Details -->
+                <div class="col-md-9">
+                    <div class="d-flex justify-content-between align-items-start mb-2 flex-wrap">
+                        <span class="badge text-white px-3 py-2" style="background-color: #e94e77;">{{ h.produk }}</span>
+                        {% if h.tanggal %}
+                            <small class="text-muted"><i class="bi bi-calendar3"></i> Analisis: {{ h.tanggal }}</small>
+                        {% endif %}
+                    </div>
+                    
+                    <h4 class="fw-bold text-dark mb-2">{{ h.rekomendasi }}</h4>
+                    
+                    <!-- Skin Analysis Summary -->
+                    <div class="p-2 mb-3 rounded bg-light border border-light small text-muted">
+                        <div class="row">
+                            <div class="col-sm-6"><strong>Tipe Kulit:</strong> {{ h.skin }}</div>
+                            <div class="col-sm-6"><strong>Budget:</strong> {{ h.budget }}</div>
+                            <div class="col-sm-12 mt-1"><strong>Masalah Kulit:</strong> {{ h.concern }}</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Ingredients and Reason -->
+                    <p class="mb-2 fw-semibold" style="color: #e94e77;">
+                        <i class="bi bi-magic"></i> Bahan Utama: <span class="text-dark fw-normal">{{ h.ingredients }}</span>
+                    </p>
+                    <p class="text-muted small mb-0">
+                        <strong>Analisis Ahli:</strong> {{ h.reason }}
+                    </p>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+
+    <!-- REPORT FOOTER -->
+    <div class="mt-5 pt-4 text-center text-muted small border-top no-print">
+        <p>© {{ tahun_sekarang }} GlowMe! Skincare Recommendation System. Hak Cipta Dilindungi.</p>
+    </div>
+
+</div>
+
+<!-- Auto-print Trigger -->
+<script>
+    window.onload = function() {
+        // Delay slightly to ensure fonts and images are fully rendered before print dialog opens
+        setTimeout(function() {
+            window.print();
+        }, 500);
+    };
+</script>
+
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Riwayat Kuesioner - GlowMe</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .pagination .page-link {
+            color: #e94e77;
+            background-color: #fff;
+            border: 1px solid #fce4ec;
+            margin: 0 3px;
+            border-radius: 8px;
+            font-weight: 500;
+            padding: 8px 16px;
+            transition: all 0.3s ease;
+        }
+
+        .pagination .page-link:hover {
+            color: white;
+            background-color: #e94e77;
+            border-color: #e94e77;
+        }
+
+        .pagination .page-item.active .page-link {
+            z-index: 3;
+            color: #fff;
+            background-color: #e94e77;
+            border-color: #e94e77;
+        }
+
+        .pagination .page-item.disabled .page-link {
+            color: #bdc3c7;
+            pointer-events: none;
+            background-color: #f8f9fa;
+            border-color: #fce4ec;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container-fluid">
+    <div class="row">
+
+        <!-- SIDEBAR -->
+        <div class="col-md-3 sidebar">
+            <h4 class="logo">GlowMe!</h4>
+
+            <ul class="menu">
+                <li><a href="{{ url_for('home') }}">Beranda</a></li>
+                <li><a href="{{ url_for('kuesioner') }}">Kuesioner</a></li>
+                <li class="active"><a href="{{ url_for('riwayat') }}">Riwayat</a></li>
+            </ul>
+        </div>
+
+        <!-- CONTENT -->
+        <div class="col-md-9 p-5">
+
+            <h3 class="mb-3">Riwayat Kuesioner</h3>
+            <p class="text-muted">Lihat hasil analisis dan rekomendasi skincare yang telah kamu lakukan.</p>
+
+            <div class="form-card" style="max-width: 900px;">
+                <h5 class="mb-4 fw-bold text-pink" style="color: #e94e77;">Daftar Rekomendasi Terakhir</h5>
+
+                {% if history %}
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Nama / Usia</th>
+                                    <th>Kondisi Kulit</th>
+                                    <th>Kategori & Masalah</th>
+                                    <th>Produk Rekomendasi</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for h in history %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ h.nama }}</strong><br>
+                                            <small class="text-muted">{{ h.usia }} tahun</small>
+                                        </td>
+                                        <td>
+                                            <span class="badge text-white" style="background-color: #e94e77;">{{ h.skin }}</span>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-secondary text-white">{{ h.produk }}</span><br>
+                                            <small class="text-muted">{{ h.concern }} ({{ h.budget }})</small>
+                                        </td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="me-3 p-1 bg-light rounded border" style="width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                                    <img src="{{ url_for('static', filename='images/produk/' ~ get_product_image(h.rekomendasi)) }}" class="img-fluid rounded" alt="{{ h.rekomendasi }}" style="max-height: 100%; max-width: 100%; object-fit: contain; mix-blend-mode: multiply;">
+                                                </div>
+                                                <div>
+                                                    <strong>{{ h.rekomendasi }}</strong>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <a href="{{ url_for('cetak_riwayat', nama=h.nama, usia=h.usia) }}" target="_blank" class="btn btn-outline-pink btn-sm d-inline-flex align-items-center gap-1">
+                                                <i class="bi bi-printer"></i> Cetak PDF
+                                            </a>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination -->
+                    {% if total_pages > 1 %}
+                    <nav aria-label="Page navigation" class="mt-4">
+                        <ul class="pagination justify-content-center">
+                            <li class="page-item {% if page == 1 %}disabled{% endif %}">
+                                <a class="page-link" href="{{ url_for('riwayat', page=page-1) }}" aria-label="Previous">
+                                    <span aria-hidden="true">&laquo;</span>
+                                </a>
+                            </li>
+                            {% for p in range(1, total_pages + 1) %}
+                            <li class="page-item {% if page == p %}active{% endif %}">
+                                <a class="page-link" href="{{ url_for('riwayat', page=p) }}">{{ p }}</a>
+                            </li>
+                            {% endfor %}
+                            <li class="page-item {% if page == total_pages %}disabled{% endif %}">
+                                <a class="page-link" href="{{ url_for('riwayat', page=page+1) }}" aria-label="Next">
+                                    <span aria-hidden="true">&raquo;</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </nav>
+                    {% endif %}
+                {% else %}
+                    <div class="text-center py-5">
+                        <div class="fs-1 mb-3">📅</div>
+                        <h6 class="text-muted">Belum ada riwayat pengisian kuesioner.</h6>
+                        <a href="{{ url_for('kuesioner') }}" class="btn btn-pink mt-3">Mulai Kuesioner</a>
+                    </div>
+                {% endif %}
+
+                {% if history %}
+                    <div class="mt-4 text-end">
+                        <a href="{{ url_for('kuesioner') }}" class="btn btn-pink px-4">Kuesioner Baru</a>
+                    </div>
+                {% endif %}
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuesioner - Hasil Rekomendasi</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="container-fluid">
+    <div class="row">
+
+        <!-- SIDEBAR -->
+        <div class="col-md-3 sidebar no-print">
+            <h4 class="logo">GlowMe!</h4>
+
+            <ul class="menu">
+                <li><a href="{{ url_for('home') }}">Beranda</a></li>
+                <li class="active"><a href="{{ url_for('kuesioner') }}">Kuesioner</a></li>
+                <li><a href="{{ url_for('riwayat') }}">Riwayat</a></li>
+            </ul>
+        </div>
+
+        <!-- CONTENT -->
+        <div class="col-md-9 p-5">
+
+            <h3 class="mb-3 no-print">Kuesioner</h3>
+            <p class="text-muted no-print">Berikut adalah rekomendasi produk yang paling cocok untuk kondisi kulitmu.</p>
+
+            <!-- STEP -->
+            <div class="step mb-4 no-print">
+                <span>1</span>
+                <span>2</span>
+                <span>3</span>
+                <span>4</span>
+                <span class="step-active">5</span>
+            </div>
+
+            <!-- RESULT CARD -->
+            <div class="form-card" style="max-width: 650px;">
+
+                <h5 class="mb-4 text-pink fw-bold" style="color: #e94e77;">Rekomendasi Skincare Kamu</h5>
+
+                <div class="mb-4 p-3 rounded" style="background-color: #fff5f7; border: 1px solid #fce4ec;">
+                    <h6 class="fw-bold mb-2" style="color: #555;">Ringkasan Analisis Kulit:</h6>
+                    <div class="row text-muted small">
+                        <div class="col-md-6 mb-1"><strong>Nama:</strong> {{ nama }}</div>
+                        <div class="col-md-6 mb-1"><strong>Usia:</strong> {{ usia }} tahun</div>
+                        <div class="col-md-6 mb-1"><strong>Jenis Kulit:</strong> {{ skin }}</div>
+                        <div class="col-md-6 mb-1"><strong>Kategori Produk:</strong> {{ produk }}</div>
+                        <div class="col-md-6"><strong>Masalah Kulit:</strong> {{ concern }}</div>
+                        <div class="col-md-6"><strong>Budget:</strong> {{ budget }}</div>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm p-4 mb-4" style="background: white; border-radius: 15px; border-left: 5px solid #e94e77 !important; box-shadow: 0 4px 15px rgba(0,0,0,0.05) !important;">
+                    <div class="row align-items-center">
+                        <div class="col-md-4 text-center mb-3 mb-md-0">
+                            <div class="p-2 bg-light rounded shadow-sm" style="border: 1px solid #fce4ec; display: inline-block;">
+                                <img src="{{ url_for('static', filename='images/produk/' ~ get_product_image(rec_product)) }}" class="img-fluid rounded" alt="{{ rec_product }}" style="max-height: 180px; object-fit: contain; mix-blend-mode: multiply;">
+                            </div>
+                        </div>
+                        <div class="col-md-8">
+                            <span class="badge mb-2 text-white" style="background-color: #e94e77;">Rekomendasi Terbaik</span>
+                            <h4 class="fw-bold text-dark mb-1">{{ rec_product }}</h4>
+                            <p class="mb-2 fw-semibold" style="color: #e94e77;">Bahan Utama: {{ rec_ingredients }}</p>
+                            <p class="text-muted small mb-0">{{ rec_reason }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 d-flex flex-wrap gap-2 no-print">
+                    <form method="POST" action="{{ url_for('kuesioner5') }}" class="m-0">
+                        <button type="submit" class="btn btn-pink btn-lg px-4 shadow">Selesai & Simpan Riwayat</button>
+                    </form>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+</body>
+</html>
